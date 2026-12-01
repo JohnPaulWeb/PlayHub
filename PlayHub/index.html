@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>PlayHub</title>
+    <meta name="claude:viewport-fit-sides" content="cover" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <script>
+      document.body.classList.add("locked");
+    </script>
+    <div class="bg" aria-hidden="true">
+      <div class="orb o1"></div>
+      <div class="orb o2"></div>
+      <div class="orb o3"></div>
+      <canvas id="stars"></canvas>
+    </div>
+
+    <div class="app">
+      <aside class="side glass" aria-label="Main navigation">
+        <div class="brand">
+          <span class="logo" data-ic="gamepad"></span><b>PlayHub</b>
+        </div>
+        <nav class="nav">
+          <button data-nav="home" class="on hide-sm" data-ic="home">
+            <span class="lbl">Home</span>
+          </button>
+          <button data-nav="games" data-ic="gamepad">
+            <span class="lbl">Games</span>
+          </button>
+          <button data-nav="feed" data-ic="feed">
+            <span class="lbl">Feed</span>
+          </button>
+          <button data-nav="chat" data-ic="chat">
+            <span class="lbl">Chat</span>
+          </button>
+          <button data-nav="board" data-ic="trophy">
+            <span class="lbl">Ranks</span>
+          </button>
+          <button data-nav="profile" data-ic="user">
+            <span class="lbl">Profile</span>
+          </button>
+        </nav>
+        <button class="meb" id="sideMe" aria-label="Account">
+          <span id="sideAv"></span
+          ><span class="mt"
+            ><b id="sideName">Guest</b
+            ><small id="sideSub">Sign in to save progress</small></span
+          >
+        </button>
+      </aside>
+
+      <main class="main">
+        <header class="top glass">
+          <label class="search"
+            ><svg
+              class="ic"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="M21 21l-4.3-4.3" /></svg
+            ><input
+              id="q"
+              type="search"
+              placeholder="Search games"
+              aria-label="Search games"
+              autocomplete="off"
+          /></label>
+          <div class="coins" title="Your coins">
+            <span data-ic="coin" style="display: flex"></span
+            ><b id="coins">2,480</b>
+          </div>
+          <button
+            class="icon-btn"
+            id="musicBtn"
+            aria-label="Music player"
+            aria-expanded="false"
+            aria-controls="musicPop"
+            data-ic="music"
+          >
+            <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+          </button>
+          <button
+            class="icon-btn"
+            id="bell"
+            aria-label="Notifications"
+            aria-expanded="false"
+            aria-controls="notifPop"
+            data-ic="bell"
+          >
+            <span class="pip" id="pip">3</span>
+          </button>
+          <button
+            class="icon-btn theme-btn"
+            id="themeBtn"
+            aria-label="Switch light or dark theme"
+          ></button>
+          <button
+            class="me-btn"
+            id="meBtn"
+            aria-label="Open your profile"
+            hidden
+          ></button>
+
+          <section
+            class="glass pop"
+            id="musicPop"
+            hidden
+            aria-label="Music player"
+          >
+            <div class="np">
+              <div class="art" id="art" data-ic="music"></div>
+              <div class="npt">
+                <small id="npState">Paused</small><b id="trkName"></b
+                ><span id="trkMeta"></span>
+              </div>
+            </div>
+            <canvas
+              id="viz"
+              width="640"
+              height="112"
+              aria-hidden="true"
+            ></canvas>
+            <div class="ctrls">
+              <button
+                class="icon-btn"
+                id="prevBtn"
+                aria-label="Previous track"
+                data-ic="prev"
+              ></button>
+              <button
+                class="icon-btn big"
+                id="playBtn"
+                aria-label="Play music"
+              ></button>
+              <button
+                class="icon-btn"
+                id="nextBtn"
+                aria-label="Next track"
+                data-ic="next"
+              ></button>
+            </div>
+            <label class="vol"
+              ><span data-ic="volume" style="display: flex"></span
+              ><input
+                type="range"
+                id="vol"
+                min="0"
+                max="100"
+                value="65"
+                aria-label="Volume"
+            /></label>
+            <label class="msearch"
+              ><span data-ic="search" style="display: flex"></span
+              ><input
+                type="search"
+                id="mq"
+                placeholder="Search music, genre or mood"
+                aria-label="Search music"
+                autocomplete="off"
+            /></label>
+            <div
+              class="chips"
+              id="moods"
+              role="group"
+              aria-label="Mood filters"
+            ></div>
+            <div class="tl" id="tracks"></div>
+            <div class="sw-row">
+              <span>Sound effects</span
+              ><label class="switch"
+                ><input
+                  type="checkbox"
+                  id="sfxToggle"
+                  checked
+                  aria-label="Sound effects" /><i></i
+              ></label>
+            </div>
+            <p class="hint">
+              Press M to play or pause. The music is generated live in your
+              browser.
+            </p>
+          </section>
+
+          <section
+            class="glass pop"
+            id="notifPop"
+            hidden
+            aria-label="Notifications"
+          >
+            <h3>
+              Notifications
+              <button
+                class="ghost"
+                id="markRead"
+                style="height: 30px; padding: 0 11px; font-size: 12px"
+              >
+                Mark all read
+              </button>
+            </h3>
+            <div class="nlist" id="notifList"></div>
+          </section>
+        </header>
+
+        <div class="tabs glass" role="tablist" aria-label="Sections">
+          <button
+            class="tab on"
+            role="tab"
+            data-tab="games"
+            aria-selected="true"
+          >
+            Games
+          </button>
+          <button class="tab" role="tab" data-tab="feed" aria-selected="false">
+            Social feed
+          </button>
+          <button class="tab" role="tab" data-tab="chat" aria-selected="false">
+            Chat
+          </button>
+        </div>
+
+        <!-- Games -->
+        <section class="panel" id="p-games">
+          <div class="hero glass">
+            <svg
+              class="hero-art"
+              viewBox="0 0 420 260"
+              preserveAspectRatio="xMaxYMid slice"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="hg1" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#ffd86b" />
+                  <stop offset="1" stop-color="#ff4fd8" />
+                </linearGradient>
+                <linearGradient id="hg2" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#22d3ee" />
+                  <stop offset="1" stop-color="#a78bfa" />
+                </linearGradient>
+              </defs>
+              <circle cx="280" cy="108" r="72" fill="url(#hg1)" opacity=".92" />
+              <g stroke="url(#hg2)" stroke-width="2" fill="none" opacity=".95">
+                <path d="M0 152H420M0 172H420M0 196H420M0 228H420" />
+                <path
+                  d="M240 152L-60 260M240 152L80 260M240 152L180 260M240 152L300 260M240 152L420 260M240 152L540 260"
+                />
+              </g>
+            </svg>
+            <div class="hero-body">
+              <span class="tag">Featured, Racing</span>
+              <h1>Neon Drift</h1>
+              <p>
+                Slide through rain-slick city loops against 11 live rivals. New
+                night circuit and ranked lobbies are open this week.
+              </p>
+              <div class="hero-actions">
+                <button class="btn primary" data-play="Neon Drift">
+                  <svg
+                    class="ic"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path d="M7 4l13 8-13 8z" /></svg
+                  >Play now
+                </button>
+                <span class="meta">12.4k playing now</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="sect" id="gamesHead"><h2>All games</h2></div>
+          <div
+            class="chips"
+            id="chips"
+            role="group"
+            aria-label="Game categories"
+          ></div>
+          <div class="grid" id="grid"></div>
+
+          <div class="glass card" id="leaderboard">
+            <h3>Leaderboard <small>This week, Orbit Squad ladder</small></h3>
+            <div class="lb" id="lb"></div>
+          </div>
+        </section>
+
+        <!-- Feed -->
+        <section class="panel" id="p-feed" hidden>
+          <div class="glass stories" id="stories" aria-label="Stories"></div>
+          <div class="glass composer-post">
+            <div class="row1">
+              <span id="postAv"></span
+              ><textarea
+                id="postText"
+                rows="3"
+                placeholder="What did you play today?"
+                aria-label="Write a post"
+              ></textarea>
+            </div>
+            <div class="row2">
+              <button class="ghost" data-act="img">
+                <span data-ic="image" style="display: flex"></span>Photo
+              </button>
+              <button class="ghost" data-act="emoji">
+                <span data-ic="smile" style="display: flex"></span>Emoji
+              </button>
+              <button class="ghost" data-act="score">
+                <span data-ic="trophy" style="display: flex"></span>Share score
+              </button>
+              <span class="grow"></span>
+              <button class="btn primary small" id="postBtn">Post</button>
+            </div>
+          </div>
+          <div
+            id="posts"
+            style="
+              display: grid;
+              grid-template-columns: minmax(0, 1fr);
+              gap: 16px;
+            "
+          ></div>
+        </section>
+
+        <!-- Chat -->
+        <section class="panel" id="p-chat" hidden>
+          <div class="glass chat">
+            <div class="convs" id="convs" role="list"></div>
+            <div class="win">
+              <div class="chead" id="chead"></div>
+              <div class="msgs" id="msgs">
+                <div id="msgList" style="display: contents"></div>
+              </div>
+              <div class="typing" id="typing" hidden aria-label="Typing">
+                <i></i><i></i><i></i>
+              </div>
+              <div class="composer">
+                <div class="emojis" id="emojis" hidden></div>
+                <button
+                  class="icon-btn"
+                  id="emojiBtn"
+                  aria-label="Emoji"
+                  data-ic="smile"
+                ></button>
+                <button
+                  class="icon-btn"
+                  id="gifBtn"
+                  aria-label="Image or GIF"
+                  data-ic="image"
+                ></button>
+                <input
+                  class="field"
+                  id="msgIn"
+                  placeholder="Message"
+                  aria-label="Message"
+                  autocomplete="off"
+                />
+                <button
+                  class="btn primary"
+                  id="sendBtn"
+                  aria-label="Send"
+                  style="width: 46px; padding: 0"
+                  data-ic="send"
+                ></button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <aside class="rail" aria-label="Friends and tournaments">
+        <div class="glass card">
+          <h3>Online friends <small id="onCount"></small></h3>
+          <div id="friends"></div>
+        </div>
+        <div class="glass card">
+          <h3>Trending games <small>Players, 24h</small></h3>
+          <div id="trending"></div>
+        </div>
+        <div class="glass card">
+          <h3>Active tournaments</h3>
+          <div id="tours"></div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Game modal -->
+    <div class="modal-back" id="gameModal" hidden>
+      <div
+        class="modal glass"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="gameTitle"
+      >
+        <div class="mhead">
+          <div>
+            <span class="tag">Demo round</span>
+            <h2 id="gameTitle">Game</h2>
+          </div>
+          <button
+            class="icon-btn"
+            data-close
+            aria-label="Close"
+            data-ic="x"
+          ></button>
+        </div>
+        <div class="hud">
+          <span>Score<b id="gScore">0</b></span
+          ><span
+            >Time<b><span id="gTime">20</span>s</b></span
+          ><span>Best<b id="gBest">0</b></span>
+        </div>
+        <div class="arena" id="arena">
+          <div class="overlay" id="gOverlay">
+            <h3 id="gMsgTitle" style="font-size: 24px">Orb Pop</h3>
+            <p id="gMsg"></p>
+            <div class="row">
+              <button class="btn primary" id="gStart">Start</button
+              ><button class="btn" id="gShare" hidden>Share to feed</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile modal -->
+    <div class="modal-back" id="profileModal" hidden>
+      <div
+        class="modal glass"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="profName"
+      >
+        <div class="mhead">
+          <div class="prof">
+            <span id="profAv"></span>
+            <div style="display: grid; gap: 4px; justify-items: start">
+              <h2 id="profName" style="margin: 0">Player</h2>
+              <span class="meta" id="profHandle"></span
+              ><span class="tag" id="profProv"></span
+              ><span
+                style="
+                  display: flex;
+                  gap: 8px;
+                  flex-wrap: wrap;
+                  margin-top: 4px;
+                "
+                ><button class="ghost" id="signOutBtn" style="height: 32px">
+                  Sign out</button
+                ><button
+                  class="ghost"
+                  id="resendBtn"
+                  style="height: 32px"
+                  hidden
+                >
+                  Resend verification email
+                </button></span
+              >
+            </div>
+          </div>
+          <button
+            class="icon-btn"
+            data-close
+            aria-label="Close"
+            data-ic="x"
+          ></button>
+        </div>
+        <div class="xp">
+          <div
+            class="top2"
+            style="
+              display: flex;
+              justify-content: space-between;
+              color: var(--muted);
+              font-size: 13px;
+            "
+          >
+            <span>Level 24</span><span>6,800 / 10,000 XP</span>
+          </div>
+          <div class="bar"><i style="width: 68%"></i></div>
+        </div>
+        <div class="stats">
+          <div class="stat"><b>342</b><small>Matches</small></div>
+          <div class="stat"><b>58%</b><small>Win rate</small></div>
+          <div class="stat"><b>11</b><small>Best streak</small></div>
+        </div>
+        <div class="badges">
+          <div class="bdg">
+            <span
+              style="background: linear-gradient(135deg, #ffd86b, #ff9d2e)"
+              data-ic="trophy"
+            ></span
+            >Season finalist
+          </div>
+          <div class="bdg">
+            <span style="background: var(--hot)" data-ic="star"></span>Top 100
+            drifter
+          </div>
+          <div class="bdg">
+            <span
+              style="background: linear-gradient(135deg, #22d3ee, #2563eb)"
+              data-ic="users"
+            ></span
+            >Squad leader
+          </div>
+          <div class="bdg">
+            <span
+              style="background: linear-gradient(135deg, #34e5b0, #0e7490)"
+              data-ic="gamepad"
+            ></span
+            >100 hours
+          </div>
+        </div>
+        <div>
+          <h3 style="font-size: 15px; margin-bottom: 8px">Recent games</h3>
+          <div class="lb">
+            <div class="lbr">
+              <div class="nm">
+                <b>Neon Drift</b><small>Ranked, 2nd of 12</small>
+              </div>
+              <span class="pts">+240 XP</span>
+            </div>
+            <div class="lbr">
+              <div class="nm">
+                <b>Orbit Squad</b><small>Squad match, won</small>
+              </div>
+              <span class="pts">+310 XP</span>
+            </div>
+            <div class="lbr">
+              <div class="nm">
+                <b>Block Bloom</b><small>Speed round, 4th</small>
+              </div>
+              <span class="pts">+90 XP</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- First screen: sign in or create an account -->
+    <main class="auth-screen" id="authScreen">
+      <section class="brandpanel">
+        <div class="brand big">
+          <span class="logo" data-ic="gamepad"></span><b>PlayHub</b>
+        </div>
+        <h1>Play together.<br />Chat as you go.</h1>
+        <p>
+          Jump into quick games, climb the weekly leaderboard and talk with your
+          squad, all in one place.
+        </p>
+        <ul class="feats">
+          <li>
+            <span data-ic="gamepad"></span>
+            <div>
+              <b>12 games ready to play</b
+              ><small
+                >Racing, puzzle, strategy and more, with 12.4k players online
+                right now</small
+              >
+            </div>
+          </li>
+          <li>
+            <span data-ic="chat"></span>
+            <div>
+              <b>Chat and game invites</b
+              ><small
+                >Message friends, start group chats and send Join my match
+                cards</small
+              >
+            </div>
+          </li>
+          <li>
+            <span data-ic="music"></span>
+            <div>
+              <b>A soundtrack that follows you</b
+              ><small
+                >Eight live-generated tracks you can search by genre or
+                mood</small
+              >
+            </div>
+          </li>
+        </ul>
+      </section>
+      <section class="glass auth-card" aria-labelledby="authTitle">
+        <div class="mhead">
+          <div>
+            <span class="tag">PlayHub account</span>
+            <h2 id="authTitle">Welcome back</h2>
+          </div>
+          <button
+            class="icon-btn theme-btn"
+            id="themeBtn2"
+            aria-label="Switch light or dark theme"
+          ></button>
+        </div>
+        <div class="seg" role="tablist" aria-label="Account">
+          <button
+            type="button"
+            role="tab"
+            data-auth="in"
+            class="on"
+            aria-selected="true"
+          >
+            Sign in
+          </button>
+          <button type="button" role="tab" data-auth="up" aria-selected="false">
+            Create account
+          </button>
+        </div>
+        <div class="social">
+          <button type="button" class="btn sbtn" data-social="google">
+            <span class="gl" aria-hidden="true">G</span>Continue with Google
+          </button>
+          <button type="button" class="btn sbtn" data-social="facebook">
+            <span class="fb" aria-hidden="true">f</span>Continue with Facebook
+          </button>
+        </div>
+        <div class="or"><span>or use email</span></div>
+
+        <form class="f" id="formIn" novalidate>
+          <label class="fld" for="inEmail"
+            >Email<input
+              id="inEmail"
+              type="email"
+              autocomplete="email"
+              placeholder="name@example.com"
+          /></label>
+          <div class="fld">
+            <label for="inPass">Password</label>
+            <div class="pw">
+              <input
+                id="inPass"
+                type="password"
+                autocomplete="current-password"
+                placeholder="Your password"
+              /><button
+                type="button"
+                data-pw="inPass"
+                aria-label="Show password"
+              >
+                Show
+              </button>
+            </div>
+          </div>
+          <div class="row-between">
+            <label class="chk"
+              ><input type="checkbox" id="inRemember" checked />Remember
+              me</label
+            ><button type="button" class="linkbtn" id="forgot">
+              Forgot password?
+            </button>
+          </div>
+          <p class="err" id="inErr" role="alert"></p>
+          <button class="btn primary" type="submit">Sign in</button>
+        </form>
+
+        <form class="f" id="formUp" novalidate hidden>
+          <label class="fld" for="upName"
+            >Display name<input
+              id="upName"
+              type="text"
+              autocomplete="nickname"
+              placeholder="How friends will see you"
+              maxlength="30"
+          /></label>
+          <label class="fld" for="upEmail"
+            >Email<input
+              id="upEmail"
+              type="email"
+              autocomplete="email"
+              placeholder="name@example.com"
+          /></label>
+          <div class="fld">
+            <label for="upPass">Password</label>
+            <div class="pw">
+              <input
+                id="upPass"
+                type="password"
+                autocomplete="new-password"
+                placeholder="At least 8 characters"
+              /><button
+                type="button"
+                data-pw="upPass"
+                aria-label="Show password"
+              >
+                Show
+              </button>
+            </div>
+            <div class="strength" id="strength" data-s="0">
+              <i></i><i></i><i></i><i></i>
+            </div>
+            <small id="strLbl" style="color: var(--faint)"
+              >Use 8+ characters with a number</small
+            >
+          </div>
+          <div class="fld">
+            <label for="upPass2">Confirm password</label>
+            <div class="pw">
+              <input
+                id="upPass2"
+                type="password"
+                autocomplete="new-password"
+                placeholder="Repeat your password"
+              /><button
+                type="button"
+                data-pw="upPass2"
+                aria-label="Show password"
+              >
+                Show
+              </button>
+            </div>
+          </div>
+          <label class="chk"
+            ><input type="checkbox" id="upTerms" />I agree to the Terms of Use
+            and Privacy Policy</label
+          >
+          <p class="err" id="upErr" role="alert"></p>
+          <button class="btn primary" type="submit">Create account</button>
+        </form>
+        <p class="hint" id="authHint">
+          Demo preview: Google and Facebook sign-in are simulated with a sample
+          account, and passwords are never stored or sent anywhere. Connect this
+          page to your own sign-in service to use real accounts.
+        </p>
+      </section>
+    </main>
+
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
