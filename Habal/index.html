@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=DM+Sans:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="wrap">
+        <header>
+          <div class="brand">
+            <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="var(--signal)"/><circle cx="11" cy="28" r="5" fill="none" stroke="var(--signal-ink)" stroke-width="2.5"/><circle cx="30" cy="28" r="5" fill="none" stroke="var(--signal-ink)" stroke-width="2.5"/><path d="M11 28l6-11h6l4 4-3 7M17 17l-2-3h-3M20 28h10" fill="none" stroke="var(--signal-ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div><b>Habal Habal</b><small>Tricycle rides in Pangasinan, tracked end to end</small></div>
+          </div>
+          <div class="hdr" id="hdr"></div>
+        </header>
+      
+        <main class="authwrap" id="auth" hidden></main>
+      
+        <main class="app" id="app" hidden>
+          <section class="card mapcard" aria-label="Live map">
+            <div class="mapstatus" id="mapstatus"><i></i><span>Choose where to go</span></div>
+            <svg id="map" viewBox="0 0 480 352" role="img" aria-label="Street map of a barangay with pickup spots and riders"></svg>
+            <div class="legend" id="legend"></div>
+            <p class="note mapnote">Schematic map, not to scale. Place names are drafts for each town to confirm.</p>
+          </section>
+          <section class="card panel" id="panel" aria-live="polite"></section>
+        </main>
+      </div>
+      <button id="sos" class="sosfab" data-act="safety" aria-label="Safety and emergency help" hidden>SOS</button>
+      <div id="sheet" class="sheetwrap" hidden></div>
+      <div id="toast" role="status"></div>
+    
+      <script src="script.js"></script>
+</body>
+</html>
