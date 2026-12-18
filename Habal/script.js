@@ -8,26 +8,36 @@
   var CELLS = [[3, 1], [1, 0], [5, 0], [0, 2], [6, 2], [1, 3], [4, 3], [2, 4], [5, 4]];
   function mk(list) { return list.map(function (p, i) { return { id: 'p' + i, name: p[0], short: p[1], c: CELLS[i][0], r: CELLS[i][1] }; }); }
   var TOWNS = {
-    mangaldan: { name: 'Mangaldan', places: mk([
-      ['Poblacion (St. Thomas Aquinas Church)', 'Simbahan'], ['Mangaldan Public Market', 'Palengke'], ['Mangaldan National High School', 'MNHS'],
-      ['Mangaldan Technical Institute', 'Tech Inst.'], ['Metro-Dagupan Colleges', 'Metro-Dgp'], ['Santo Tomas Catholic School', 'Sto. Tomas'],
-      ['Brgy. David (David National High School)', 'Brgy. David'], ['Brgy. Buenlag', 'Buenlag'], ['Brgy. Embarcadero', 'Embarcadero']]) },
-    sanfabian: { name: 'San Fabian', places: mk([
-      ['Municipal Hall (Sangguniang Bayan)', 'Munisipyo'], ['Poblacion', 'Poblacion'], ['San Fabian National High School', 'SFNHS'],
-      ['San Fabian West Central School', 'West Central'], ['Archdiocesan School of San Fabian', 'Archdiocesan'], ['Mabilao National High School', 'Mabilao NHS'],
-      ['White Beach', 'White Beach'], ['Blue Beach', 'Blue Beach'], ['Mutya ng Pilipinas Park', 'Mutya Park']]) },
-    manaoag: { name: 'Manaoag', places: mk([
-      ['Minor Basilica of Our Lady of the Rosary of Manaoag', 'Basilica'], ['Manaoag Town Hall', 'Town Hall'], ['Our Lady of Manaoag College', 'OLM College'],
-      ['St. Camillus College and Polyclinic', 'St. Camillus'], ['Manaoag National High School', 'Manaoag NHS'], ['Hotel Manaoag (Soriano St.)', 'Hotel'],
-      ['Aloragat Bridge', 'Aloragat'], ['Baguinay National High School', 'Baguinay'], ['Lipit National High School', 'Lipit']]) },
-    dagupan: { name: 'Dagupan City', places: mk([
-      ['Metropolitan Cathedral of St. John the Evangelist', 'Cathedral'], ['Dagupan Malimgas Market', 'Malimgas'], ['McAdore Market', 'McAdore'],
-      ['Magsaysay Fish Market', 'Fish Market'], ['Tondaligan Beach', 'Tondaligan'], ['University of Pangasinan', 'UPang'],
-      ['Region 1 Medical Center', 'R1 Medical'], ['SM City Dagupan', 'SM Dagupan'], ['Dagupan City Plaza', 'City Plaza']]) },
-    mapandan: { name: 'Mapandan', places: mk([
-      ['Municipal Hall (Poblacion)', 'Munisipyo'], ['Poblacion Catholic Church', 'Simbahan'], ['Mapandan National High School', 'MNHS'],
-      ['Mapandan Catholic School', 'Catholic Sch.'], ['Mapandan Academy', 'Academy'], ['Baloling National High School', 'Baloling'],
-      ['Primicias National High School', 'Primicias'], ['Torres National High School', 'Torres'], ['Brgy. Luyan', 'Luyan']]) }
+    mangaldan: {
+      name: 'Mangaldan', places: mk([
+        ['Poblacion (St. Thomas Aquinas Church)', 'Simbahan'], ['Mangaldan Public Market', 'Palengke'], ['Mangaldan National High School', 'MNHS'],
+        ['Mangaldan Technical Institute', 'Tech Inst.'], ['Metro-Dagupan Colleges', 'Metro-Dgp'], ['Santo Tomas Catholic School', 'Sto. Tomas'],
+        ['Brgy. David (David National High School)', 'Brgy. David'], ['Brgy. Buenlag', 'Buenlag'], ['Brgy. Embarcadero', 'Embarcadero']])
+    },
+    sanfabian: {
+      name: 'San Fabian', places: mk([
+        ['Municipal Hall (Sangguniang Bayan)', 'Munisipyo'], ['Poblacion', 'Poblacion'], ['San Fabian National High School', 'SFNHS'],
+        ['San Fabian West Central School', 'West Central'], ['Archdiocesan School of San Fabian', 'Archdiocesan'], ['Mabilao National High School', 'Mabilao NHS'],
+        ['White Beach', 'White Beach'], ['Blue Beach', 'Blue Beach'], ['Mutya ng Pilipinas Park', 'Mutya Park']])
+    },
+    manaoag: {
+      name: 'Manaoag', places: mk([
+        ['Minor Basilica of Our Lady of the Rosary of Manaoag', 'Basilica'], ['Manaoag Town Hall', 'Town Hall'], ['Our Lady of Manaoag College', 'OLM College'],
+        ['St. Camillus College and Polyclinic', 'St. Camillus'], ['Manaoag National High School', 'Manaoag NHS'], ['Hotel Manaoag (Soriano St.)', 'Hotel'],
+        ['Aloragat Bridge', 'Aloragat'], ['Baguinay National High School', 'Baguinay'], ['Lipit National High School', 'Lipit']])
+    },
+    dagupan: {
+      name: 'Dagupan City', places: mk([
+        ['Metropolitan Cathedral of St. John the Evangelist', 'Cathedral'], ['Dagupan Malimgas Market', 'Malimgas'], ['McAdore Market', 'McAdore'],
+        ['Magsaysay Fish Market', 'Fish Market'], ['Tondaligan Beach', 'Tondaligan'], ['University of Pangasinan', 'UPang'],
+        ['Region 1 Medical Center', 'R1 Medical'], ['SM City Dagupan', 'SM Dagupan'], ['Dagupan City Plaza', 'City Plaza']])
+    },
+    mapandan: {
+      name: 'Mapandan', places: mk([
+        ['Municipal Hall (Poblacion)', 'Munisipyo'], ['Poblacion Catholic Church', 'Simbahan'], ['Mapandan National High School', 'MNHS'],
+        ['Mapandan Catholic School', 'Catholic Sch.'], ['Mapandan Academy', 'Academy'], ['Baloling National High School', 'Baloling'],
+        ['Primicias National High School', 'Primicias'], ['Torres National High School', 'Torres'], ['Brgy. Luyan', 'Luyan']])
+    }
   };
   var TOWN_KEY = 'habalhabal.town.v1';
   var TOWN = load(TOWN_KEY, 'mangaldan');
@@ -46,7 +56,7 @@
 
   var ACC_KEY = 'habalhabal.accounts.v1', SES_KEY = 'habalhabal.session.v1', TRIP_KEY = 'habalhabal.trips.v2', JOB_KEY = 'habalhabal.jobs.v1';
   function load(k, def) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; } catch (e) { return def; } }
-  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
   var ACC = load(ACC_KEY, []), TRIPS = load(TRIP_KEY, []), JOBS = load(JOB_KEY, []);
 
   function place(id) { for (var i = 0; i < PLACES.length; i++) if (PLACES[i].id === id) return PLACES[i]; }
@@ -259,6 +269,21 @@
     "Recent drop-offs": "Mga huling babaan", "All places": "Lahat ng lugar", "Average fare": "Karaniwang pamasahe", "Spent": "Nagastos",
     "You are online": "Online ka", "You are offline": "Offline ka", "Commuters cannot see you.": "Hindi ka makikita ng mga pasahero.",
     "Waiting for ride requests…": "Naghihintay ng request ng sakay…", "Last 7 days": "Nakaraang 7 araw", "Earnings, last 7 days": "Kita, nakaraang 7 araw",
+    "Pickup spots": "Mga sakayan", "Starting fare": "Panimulang pamasahe", "Fare guide": "Gabay sa pamasahe",
+    "Pilot area. Place names are drafts for the town to confirm.": "Pilot na lugar. Mga draft ang pangalan ng lugar na kukumpirmahin ng bayan.",
+    "Each extra passenger": "Bawat dagdag na pasahero", "Sample fares for the demo. The approved fare matrix replaces them.": "Sample na pamasahe para sa demo. Papalitan ito ng aprubadong fare matrix.",
+    "Rider checklist": "Checklist ng drayber", "Ride safely": "Sumakay nang ligtas",
+    "Show your plate and franchise number.": "Ipakita ang plaka at franchise number mo.", "Ask for the ride PIN before you start.": "Hingin ang PIN ng sakay bago magsimula.",
+    "Keep small change ready for cash fares.": "Maghanda ng barya para sa cash na bayad.", "Never ask for a GCash PIN or an OTP.": "Huwag kailanman humingi ng GCash PIN o OTP.",
+    "Check the plate matches the app.": "Tiyaking tugma ang plaka sa app.", "Share the PIN only after checking the plate.": "Ibigay lang ang PIN pagkatapos tingnan ang plaka.",
+    "Share your trip with someone you trust.": "I-share ang biyahe sa taong pinagkakatiwalaan mo.", "The fare is fixed. Do not pay more.": "Takda ang pamasahe. Huwag magbayad nang higit.",
+    "In an emergency": "Sa oras ng emergency", "Call 911 for police, fire or medical help.": "Tumawag sa 911 para sa pulis, bumbero o medikal na tulong.",
+    "Open safety and contacts": "Buksan ang kaligtasan at contacts",
+    "Know your rider": "Kilalanin ang drayber", "See the name, plate and rating before you ride.": "Makita ang pangalan, plaka at rating bago sumakay.",
+    "Fixed, fair fares": "Takda at patas na pamasahe", "You see the fare before you book. No haggling.": "Makikita mo ang pamasahe bago mag-book. Walang tawaran.",
+    "Made for Pangasinan": "Para sa Pangasinan", "Franchised tricycles from your local TODA.": "Mga tricycle na may franchise mula sa TODA ng bayan mo.",
+    "Pangasinan pilot · Demo version": "Pilot sa Pangasinan · Demo na bersyon",
+    "Fares, places and sign-in are samples. Not a real booking service yet.": "Sample lang ang pamasahe, lugar at sign-in. Hindi pa ito totoong booking service.",
     "Finish or cancel the ride to change town": "Tapusin o kanselahin muna ang sakay para magpalit ng bayan"
   };
   var TLX = [
@@ -307,8 +332,11 @@
   }
   function localize() {
     document.documentElement.lang = LANG === 'tl' ? 'fil' : 'en';
-    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: function (n) {
-      var p = n.parentNode && n.parentNode.nodeName; return (p === 'SCRIPT' || p === 'STYLE') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } }), n, nodes = [];
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        var p = n.parentNode && n.parentNode.nodeName; return (p === 'SCRIPT' || p === 'STYLE') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+      }
+    }), n, nodes = [];
     while ((n = w.nextNode())) nodes.push(n);
     nodes.forEach(function (n) {
       var src = n.__en !== undefined ? n.__en : n.nodeValue, v = tr(src);
@@ -330,8 +358,10 @@
   var A = { mode: 'login', role: 'commuter', err: '', errs: {}, showPw: false, vals: { name: '', mobile: '', pw: '', bike: '', plate: '', franchise: '' } };
   var S, R;
   function freshS() {
-    return { phase: 'idle', pickup: PLACES[0], drop: PLACES[1], active: 'pickup', pax: 1, pay: 'Cash', gcashNo: user && user.mobile || '',
-      q: '', pick: null, rider: null, live: null, approach: null, remaining: 0, total: 0, prog: 0, pin: '', current: null, shareText: '', paying: false, cc: false };
+    return {
+      phase: 'idle', pickup: PLACES[0], drop: PLACES[1], active: 'pickup', pax: 1, pay: 'Cash', gcashNo: user && user.mobile || '',
+      q: '', pick: null, rider: null, live: null, approach: null, remaining: 0, total: 0, prog: 0, pin: '', current: null, shareText: '', paying: false, cc: false
+    };
   }
   function freshR() {
     return { online: false, phase: 'offline', req: null, node: { c: 1, r: 2 }, live: null, approach: null, remaining: 0, total: 0, prog: 0, paid: false, pinErr: false };
@@ -418,8 +448,9 @@
   }
   function viewAuth() {
     var reg = A.mode === 'register', rd = A.role === 'rider', E = A.errs;
-    var h = '<div><h1>' + (reg ? 'Create your account' : 'Welcome back') + '</h1><p class="sub">Safe, fixed-fare tricycle rides in Pangasinan.</p></div>';
-    h += '<div class="perks"><span>Check the plate</span><span>Share your PIN</span><span>Pay cash or GCash</span></div>';
+    var h = '<div class="authhero"><h1>' + (reg ? 'Create your account' : 'Welcome back') + '</h1><p class="sub">Safe, fixed-fare tricycle rides in Pangasinan.</p>' +
+      '<ul class="feat"><li><b>Know your rider</b><span>See the name, plate and rating before you ride.</span></li><li><b>Fixed, fair fares</b><span>You see the fare before you book. No haggling.</span></li><li><b>Made for Pangasinan</b><span>Franchised tricycles from your local TODA.</span></li></ul>' +
+      '<div class="perks"><span>Check the plate</span><span>Share your PIN</span><span>Pay cash or GCash</span></div></div>';
     h += '<div class="card authcard">';
     h += '<div class="seg wide" role="group" aria-label="Log in or register"><button type="button" data-act="authmode" data-v="login" aria-pressed="' + (!reg) + '">Log in</button><button type="button" data-act="authmode" data-v="register" aria-pressed="' + reg + '">Register</button></div>';
     if (reg) h += '<div class="roles" role="group" aria-label="I am a">' +
@@ -512,6 +543,19 @@
     stopAll(); TOWN = id; save(TOWN_KEY, id); PLACES = TOWNS[id].places; RIDERS = freshRiders();
     S = freshS(); R = freshR(); buildMap(); render(); toast('Showing ' + TOWNS[id].name + ' (draft place list)');
   }
+  function sideHtml() {
+    if (!user) return '';
+    var rd = user.role === 'rider', t = TOWNS[TOWN];
+    var h = '<section class="card sidecard"><h3>' + esc(t.name) + '</h3><div class="facts"><div><b>' + PLACES.length + '</b><span>Pickup spots</span></div><div><b>' + RIDERS.length + '</b><span>Riders nearby</span></div><div><b>₱' + fareFor(1, 1) + '</b><span>Starting fare</span></div></div>' +
+      '<p class="note">Pilot area. Place names are drafts for the town to confirm.</p></section>';
+    h += '<section class="card sidecard"><h3>Fare guide</h3><dl class="fares">' + [1, 2, 3].map(function (k) { return '<dt>' + k + ' km</dt><dd>₱' + fareFor(k, 1) + '</dd>'; }).join('') + '<dt>Each extra passenger</dt><dd>+₱10</dd></dl><p class="note">Sample fares for the demo. The approved fare matrix replaces them.</p></section>';
+    h += '<section class="card sidecard"><h3>' + (rd ? 'Rider checklist' : 'Ride safely') + '</h3><ul class="checks">' + (rd ?
+      ['Show your plate and franchise number.', 'Ask for the ride PIN before you start.', 'Keep small change ready for cash fares.', 'Never ask for a GCash PIN or an OTP.'] :
+      ['Check the plate matches the app.', 'Share the PIN only after checking the plate.', 'Share your trip with someone you trust.', 'The fare is fixed. Do not pay more.']).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></section>';
+    h += '<section class="card sidecard help"><h3>In an emergency</h3><p class="note">Call 911 for police, fire or medical help.</p><button class="btn ghost" data-act="safety">Open safety and contacts</button></section>';
+    return h;
+  }
+  function renderSide() { var e = $('side'); if (e) e.innerHTML = sideHtml(); }
   function renderHeader() {
     if (!user) { $('hdr').innerHTML = townSelect() + langToggle(); return; }
     var rd = user.role === 'rider', labels = rd ? ['Work', 'Earnings'] : ['Ride', 'My trips'];
@@ -783,7 +827,7 @@
   }
   function closeSheet() {
     sheetOpen = false; renderSheet();
-    try { if (lastFocus && document.contains(lastFocus)) lastFocus.focus(); } catch (e) {}
+    try { if (lastFocus && document.contains(lastFocus)) lastFocus.focus(); } catch (e) { }
   }
   function saveContact() {
     var raw = ($('tcNum').value || '').trim(), n = ($('tcName').value || '').trim(), m = normMobile(raw);
@@ -824,7 +868,7 @@
     ms.className = 'mapstatus' + ((ph === 'enroute' || ph === 'ontrip' || ph === 'searching' || ph === 'toPickup' || ph === 'trip' || ph === 'waiting') ? ' live' : '');
     ms.querySelector('span').textContent = rd ? RSTAT[ph] : SSTAT[ph];
     var sosOn = rideActive(); $('sos').hidden = !sosOn; document.body.classList.toggle('has-sos', sosOn);
-    updateLive(); drawDyn(); dimMap(); localize();
+    updateLive(); drawDyn(); dimMap(); renderSide(); localize();
   }
   function updateLive() {
     if (!$('bar')) return;
