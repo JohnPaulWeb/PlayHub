@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=DM+Sans:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <link rel="stylesheet" href="style.css">
 </head>
 
@@ -35,6 +36,15 @@
       <div class="leftcol">
         <section class="card mapcard" aria-label="Live map">
           <div class="mapstatus" id="mapstatus"><i></i><span>Choose where to go</span></div>
+          <div class="maptoggle">
+            <div class="seg" role="group" aria-label="Map view"><button type="button" data-act="mapmode"
+                data-v="schematic" aria-pressed="true">Simple</button><button type="button" data-act="mapmode"
+                data-v="street" aria-pressed="false">Street</button></div><button type="button" class="locbtn"
+              id="locbtn" data-act="locate" aria-label="Show my location" hidden>◎</button>
+          </div>
+          <div id="lmap" hidden></div>
+          <p class="lmapnote" id="lmapnote" hidden>Street tiles cannot load in this preview. Download the project and
+            open it on a web host to see real streets.</p>
           <svg id="map" viewBox="0 0 480 352" role="img"
             aria-label="Street map of a barangay with pickup spots and riders"></svg>
           <div class="legend" id="legend"></div>
@@ -51,6 +61,7 @@
   <div id="sheet" class="sheetwrap" hidden></div>
   <div id="toast" role="status"></div>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
   <script src="script.js"></script>
 </body>
 

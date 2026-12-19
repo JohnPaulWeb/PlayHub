@@ -253,7 +253,7 @@ nav button[aria-pressed="true"] {
   position: relative;
 }
 
-.mapcard svg {
+#map {
   display: block;
   width: 100%;
   height: auto;
@@ -2518,4 +2518,422 @@ h3 {
 
 .foot span:last-child {
   flex-basis: 100%;
+}
+
+/* ===== Colourful, friendly layer ===== */
+:root {
+  --sky: #1f7ae0;
+  --coral: #f0583f;
+  --violet: #6b4eea;
+  --sun: #f4b400;
+  --mint: #0a7558;
+  --pad: 14%;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --sky: #6fb0ff;
+    --coral: #ff8a73;
+    --violet: #a592ff;
+    --sun: #ffd24d;
+    --mint: #3cc9a0;
+  }
+}
+
+:root[data-theme="dark"] {
+  --sky: #6fb0ff;
+  --coral: #ff8a73;
+  --violet: #a592ff;
+  --sun: #ffd24d;
+  --mint: #3cc9a0;
+}
+
+:root {
+  --tint: 13%;
+}
+
+body {
+  background:
+    radial-gradient(700px 380px at 8% -80px, color-mix(in srgb, var(--sky) 20%, transparent), transparent),
+    radial-gradient(700px 380px at 95% -60px, color-mix(in srgb, var(--sun) 24%, transparent), transparent),
+    radial-gradient(800px 420px at 50% 110%, color-mix(in srgb, var(--mint) 14%, transparent), transparent), var(--bg);
+  background-attachment: fixed;
+  background-color: var(--bg);
+}
+
+/* rainbow top strip on app bar */
+header {
+  overflow: hidden;
+}
+
+header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--mint), var(--sky), var(--violet), var(--coral), var(--sun));
+}
+
+header {
+  padding-top: 14px;
+}
+
+/* primary button */
+.btn:not(.ghost):not(.social):not(.gc):not(.solid-danger):not(.danger) {
+  background: linear-gradient(135deg, var(--mint), color-mix(in srgb, var(--sky) 70%, var(--mint)));
+  color: #fff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .btn:not(.ghost):not(.social):not(.gc):not(.solid-danger):not(.danger) {
+    color: #04221a;
+  }
+}
+
+:root[data-theme="dark"] .btn:not(.ghost):not(.social):not(.gc):not(.solid-danger):not(.danger) {
+  color: #04221a;
+}
+
+/* drop-off is coral, pickup is green */
+.lg.drop,
+.stop .mk.drop,
+.route-line .mk.drop {
+  background: var(--coral);
+}
+
+.pin.drop .core {
+  fill: var(--coral);
+}
+
+.chip.isd {
+  background: var(--coral);
+  border-color: var(--coral);
+  color: #fff;
+}
+
+.stop[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+}
+
+.stop:has(.mk.drop)[aria-pressed="true"] {
+  border-color: var(--coral);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--coral) 25%, transparent);
+  background: color-mix(in srgb, var(--coral) 7%, var(--surface));
+}
+
+/* coloured tiles */
+.tiles .tile:nth-child(1),
+.facts div:nth-child(1) {
+  background: color-mix(in srgb, var(--mint) var(--tint), var(--surface));
+  border-color: color-mix(in srgb, var(--mint) 30%, var(--line));
+}
+
+.tiles .tile:nth-child(2),
+.facts div:nth-child(2) {
+  background: color-mix(in srgb, var(--sky) var(--tint), var(--surface));
+  border-color: color-mix(in srgb, var(--sky) 30%, var(--line));
+}
+
+.tiles .tile:nth-child(3),
+.facts div:nth-child(3) {
+  background: color-mix(in srgb, var(--sun) calc(var(--tint) + 6%), var(--surface));
+  border-color: color-mix(in srgb, var(--sun) 40%, var(--line));
+}
+
+.tiles .tile:nth-child(4) {
+  background: color-mix(in srgb, var(--violet) var(--tint), var(--surface));
+  border-color: color-mix(in srgb, var(--violet) 30%, var(--line));
+}
+
+.tiles .tile:nth-child(1) b,
+.facts div:nth-child(1) b {
+  color: var(--mint);
+}
+
+.tiles .tile:nth-child(2) b,
+.facts div:nth-child(2) b {
+  color: var(--sky);
+}
+
+.tiles .tile:nth-child(4) b {
+  color: var(--violet);
+}
+
+/* chips: friendly tints */
+.chip:nth-child(4n+1) {
+  background: color-mix(in srgb, var(--mint) 9%, var(--surface));
+}
+
+.chip:nth-child(4n+2) {
+  background: color-mix(in srgb, var(--sky) 9%, var(--surface));
+}
+
+.chip:nth-child(4n+3) {
+  background: color-mix(in srgb, var(--violet) 9%, var(--surface));
+}
+
+.chip:nth-child(4n) {
+  background: color-mix(in srgb, var(--sun) 14%, var(--surface));
+}
+
+.chip.isp {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.chip.isd {
+  background: var(--coral);
+}
+
+/* side cards: coloured headings and accents */
+.sidecard {
+  border-top: 4px solid var(--mint);
+}
+
+.sidecard:nth-child(2) {
+  border-top-color: var(--sky);
+}
+
+.sidecard:nth-child(3) {
+  border-top-color: var(--violet);
+}
+
+.sidecard.help {
+  border-top-color: var(--coral);
+  background: color-mix(in srgb, var(--coral) 6%, var(--surface));
+}
+
+.sidecard:nth-child(1) h3 {
+  color: var(--mint);
+}
+
+.sidecard:nth-child(2) h3 {
+  color: var(--sky);
+}
+
+.sidecard:nth-child(3) h3 {
+  color: var(--violet);
+}
+
+.sidecard.help h3 {
+  color: var(--coral);
+}
+
+.checks li::before {
+  background: color-mix(in srgb, var(--violet) 16%, var(--surface));
+  color: var(--violet);
+}
+
+.fares dd {
+  color: var(--sky);
+}
+
+/* auth hero with icons */
+.feat li {
+  border: 0;
+  padding: 0;
+  grid-template-columns: 46px 1fr;
+  column-gap: 14px;
+  align-items: center;
+}
+
+.feat li::before {
+  grid-row: span 2;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  background: color-mix(in srgb, var(--mint) 16%, var(--surface));
+}
+
+.feat li:nth-child(1)::before {
+  content: "🛡️";
+}
+
+.feat li:nth-child(2)::before {
+  content: "💸";
+  background: color-mix(in srgb, var(--sun) 24%, var(--surface));
+}
+
+.feat li:nth-child(3)::before {
+  content: "📍";
+  background: color-mix(in srgb, var(--coral) 16%, var(--surface));
+}
+
+.authhero h1 {
+  background: linear-gradient(90deg, var(--mint), var(--sky) 60%, var(--violet));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.perks span::before {
+  color: var(--mint);
+}
+
+.authcard {
+  border-top: 4px solid var(--sky);
+}
+
+.role[aria-pressed="true"] {
+  border-color: var(--sky);
+  background: color-mix(in srgb, var(--sky) 9%, var(--surface));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sky) 22%, transparent);
+}
+
+/* status, offers, rider */
+.statuscard.on {
+  background: color-mix(in srgb, var(--mint) 9%, var(--surface));
+}
+
+.est {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--mint) 14%, var(--surface)), color-mix(in srgb, var(--sky) 12%, var(--surface)));
+}
+
+.est .fare {
+  color: var(--mint);
+}
+
+.rrow:nth-of-type(4n+1) .av {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mint) 30%, transparent);
+}
+
+.tip {
+  background: color-mix(in srgb, var(--sun) 22%, var(--surface));
+}
+
+.steps li.done,
+.steps li.now {
+  border-color: var(--mint);
+}
+
+.bars i {
+  background: linear-gradient(180deg, var(--sky), var(--mint));
+}
+
+.foot b {
+  background: linear-gradient(90deg, var(--mint), var(--sky));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.mapstatus.live i {
+  background: var(--mint);
+}
+
+/* street map */
+#lmap {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 480 / 352;
+  min-height: 300px;
+  background: var(--map-land);
+  font: inherit;
+}
+
+.maptoggle {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 5;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.maptoggle .seg {
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  padding: 3px;
+}
+
+.maptoggle .seg button {
+  min-height: 34px;
+  padding: 4px 12px;
+  font-size: 13px;
+}
+
+.maptoggle .seg button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: none;
+}
+
+.locbtn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  font-size: 20px;
+  color: var(--sky);
+}
+
+.mapstatus {
+  z-index: 5;
+}
+
+.lmapnote {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 96px;
+  z-index: 5;
+  margin: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  box-shadow: var(--shadow-md);
+}
+
+.gicon {
+  background: none;
+  border: 0;
+}
+
+.gpin {
+  display: block;
+  width: 22px;
+  height: 22px;
+  margin: 3px;
+  border-radius: 50%;
+  background: var(--mint);
+  border: 3px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .4);
+}
+
+.gpin.drop {
+  background: var(--coral);
+  border-radius: 6px;
+}
+
+.grider {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--sun);
+  color: #2a2000;
+  border: 2px solid #14221b;
+  font: 700 13px var(--font-display);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .35);
+}
+
+.grider.sel,
+.grider.me {
+  box-shadow: 0 0 0 4px rgba(244, 180, 0, .45), 0 2px 6px rgba(0, 0, 0, .35);
+}
+
+.leaflet-container {
+  font-family: var(--font-body);
+  border-radius: 0;
 }

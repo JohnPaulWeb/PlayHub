@@ -284,6 +284,9 @@
     "Made for Pangasinan": "Para sa Pangasinan", "Franchised tricycles from your local TODA.": "Mga tricycle na may franchise mula sa TODA ng bayan mo.",
     "Pangasinan pilot · Demo version": "Pilot sa Pangasinan · Demo na bersyon",
     "Fares, places and sign-in are samples. Not a real booking service yet.": "Sample lang ang pamasahe, lugar at sign-in. Hindi pa ito totoong booking service.",
+    "Simple": "Simple", "Street": "Kalye", "Map view": "Uri ng mapa", "Show my location": "Ipakita ang lokasyon ko",
+    "Street map needs an internet connection.": "Kailangan ng internet para sa mapa ng kalye.", "Location is not available here.": "Hindi available ang lokasyon dito.",
+    "Street tiles cannot load in this preview. Download the project and open it on a web host to see real streets.": "Hindi ma-load ang mapa ng kalye sa preview na ito. I-download ang project at buksan sa web host para makita ang totoong kalye.",
     "Finish or cancel the ride to change town": "Tapusin o kanselahin muna ang sakay para magpalit ng bayan"
   };
   var TLX = [
@@ -408,6 +411,79 @@
     return '<g class="rider"' + (act ? ' data-act="selrider" data-id="' + id + '"' : '') + ' transform="translate(' + pos.x.toFixed(1) + ' ' + pos.y.toFixed(1) + ')">' +
       (sel ? '<circle class="sel" r="17"/>' : '') + '<circle class="body" r="11"/><text class="rl" dy="4.2">' + esc(ini) + '</text></g>';
   }
+  /* ---------- street map (Leaflet + OpenStreetMap) ---------- */
+  var TOWNC = { mangaldan: [16.0700, 120.4033], sanfabian: [16.1200, 120.4040], manaoag: [16.0430, 120.4850], dagupan: [16.0433, 120.3339], mapandan: [16.0236, 120.4528] };
+  var MAPMODE = load('habalhabal.mapmode.v1', 'schematic'), LM = null, LG = null, lmTown = null, lmLast = 0, lmKey = '', myLoc = null;
+  /* Demo geometry: the simulated grid (480x352 px, 64 px = 0.3 km) is laid over the town centre.
+     Replace each place's x/y with real latitude/longitude before launch. */
+  function geoPt(pt) { var c = TOWNC[TOWN]; return [c[0] + (176 - pt.y) * 0.0148 / 352, c[1] + (pt.x - 240) * 0.021 / 480]; }
+  function placePt(p) { return { x: px(p.c), y: py(p.r) }; }
+  function setMapMode(m) { MAPMODE = m; save('habalhabal.mapmode.v1', m); applyMapMode(); }
+  function applyMapMode() {
+    var st = MAPMODE === 'street';
+    if (st && !window.L) { MAPMODE = 'schematic'; st = false; toast(tr('Street map needs an internet connection.')); }
+    $('map').toggleAttribute('hidden', st); $('lmap').hidden = !st; $('locbtn').hidden = !st;
+    if (!st) $('lmapnote').hidden = true;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-act="mapmode"]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === MAPMODE)); });
+    if (st) { initLM(); syncStreet(true); }
+  }
+  function initLM() {
+    if (!LM) {
+      LM = L.map('lmap', { zoomControl: false, attributionControl: true }); L.control.zoom({ position: 'bottomright' }).addTo(LM);
+      var tl = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(LM);
+      tl.on('tileerror', function () { $('lmapnote').hidden = false; });
+      tl.on('tileload', function () { $('lmapnote').hidden = true; });
+      LG = L.layerGroup().addTo(LM);
+    }
+    if (lmTown !== TOWN) { LM.setView(TOWNC[TOWN], 15); lmTown = TOWN; lmKey = ''; }
+    setTimeout(function () { LM.invalidateSize(); }, 0);
+  }
+  function gIcon(cls, txt) { return L.divIcon({ className: 'gicon', html: '<span class="' + cls + '">' + (txt || '') + '</span>', iconSize: [28, 28], iconAnchor: [14, 14] }); }
+  function syncStreet(force) {
+    if (MAPMODE !== 'street' || !LM || !user) return;
+    var now = performance.now(); if (!force && now - lmLast < 90) return; lmLast = now;
+    LG.clearLayers();
+    var focus = [], follow = null, ph;
+    PLACES.forEach(function (p) {
+      var m = L.circleMarker(geoPt(placePt(p)), { radius: 5, weight: 2, color: '#14221b', fillColor: '#fff', fillOpacity: 1 }).addTo(LG);
+      m.bindTooltip(p.short, { direction: 'top', offset: [0, -6] });
+      if (user.role === 'commuter') m.on('click', function () { setPlace(p.id); });
+    });
+    function line(arr, cls) { L.polyline(arr.map(geoPt), { color: cls === 'appr' ? '#f4b400' : '#0a7558', weight: cls === 'appr' ? 4 : 5, dashArray: cls === 'appr' ? '2 8' : null, opacity: .9, lineCap: 'round' }).addTo(LG); }
+    function pin(p, kind) { var g = geoPt(placePt(p)); L.marker(g, { icon: gIcon('gpin ' + kind), interactive: false }).addTo(LG); focus.push(g); }
+    if (user.role === 'rider') {
+      var q = R.req; ph = 'r' + R.phase;
+      if (q) {
+        line(route(q.pickup, q.drop), 'plan'); if (R.phase === 'toPickup' && R.approach) line(R.approach, 'appr');
+        if (R.phase === 'offer' || R.phase === 'toPickup' || R.phase === 'atPickup') pin(q.pickup, 'pick');
+        pin(q.drop, 'drop');
+      }
+      var me = R.live || { x: px(R.node.c), y: py(R.node.r) }, mg = geoPt(me);
+      L.marker(mg, { icon: gIcon('grider me', esc(user.name.charAt(0).toUpperCase())), interactive: false }).addTo(LG); focus.push(mg);
+      if (R.live && (R.phase === 'toPickup' || R.phase === 'trip')) follow = mg;
+    } else {
+      ph = 'c' + S.phase;
+      var valid = S.pickup && S.drop && S.pickup.id !== S.drop.id;
+      if (valid && S.phase !== 'done') line(route(S.pickup, S.drop), 'plan');
+      if (S.phase === 'enroute' && S.approach) line(S.approach, 'appr');
+      if (S.pickup) pin(S.pickup, 'pick');
+      if (S.drop && S.drop.id !== (S.pickup && S.pickup.id)) pin(S.drop, 'drop');
+      RIDERS.forEach(function (r) {
+        var mine = S.rider && S.rider.id === r.id && S.phase !== 'idle' && S.phase !== 'done';
+        var pos = (S.rider && S.rider.id === r.id && S.live) ? S.live : { x: px(r.c), y: py(r.r) }, g = geoPt(pos);
+        L.marker(g, { icon: gIcon('grider' + (mine || (S.phase === 'idle' && S.pick === r.id) ? ' sel' : ''), r.ini), interactive: false, zIndexOffset: mine ? 1000 : 0 }).addTo(LG);
+        if (mine) { focus.push(g); if (S.live) follow = g; }
+      });
+    }
+    if (myLoc) L.circleMarker(myLoc, { radius: 8, weight: 3, color: '#fff', fillColor: '#1f7ae0', fillOpacity: 1 }).addTo(LG);
+    if (lmKey !== ph && focus.length > 1) { lmKey = ph; LM.fitBounds(L.latLngBounds(focus), { padding: [40, 40], maxZoom: 17 }); }
+    else if (follow && !LM.getBounds().pad(-0.2).contains(follow)) LM.panTo(follow, { animate: true });
+  }
+  function locate() {
+    if (!navigator.geolocation) { toast(tr('Location is not available here.')); return; }
+    navigator.geolocation.getCurrentPosition(function (pos) { myLoc = [pos.coords.latitude, pos.coords.longitude]; if (LM) { LM.setView(myLoc, 16); syncStreet(true); } },
+      function () { toast(tr('Location is not available here.')); }, { enableHighAccuracy: true, timeout: 8000 });
+  }
   function drawDyn() {
     var h = '';
     if (user && user.role === 'rider') {
@@ -432,6 +508,7 @@
       });
     }
     $('dyn').innerHTML = h;
+    syncStreet();
   }
 
   /* ---------- auth ---------- */
@@ -541,7 +618,7 @@
   function setTown(id) {
     if (!TOWNS[id] || id === TOWN) return;
     stopAll(); TOWN = id; save(TOWN_KEY, id); PLACES = TOWNS[id].places; RIDERS = freshRiders();
-    S = freshS(); R = freshR(); buildMap(); render(); toast('Showing ' + TOWNS[id].name + ' (draft place list)');
+    S = freshS(); R = freshR(); buildMap(); if (LM) { LM.setView(TOWNC[TOWN], 15); lmTown = TOWN; lmKey = ''; } render(); toast('Showing ' + TOWNS[id].name + ' (draft place list)');
   }
   function sideHtml() {
     if (!user) return '';
@@ -868,7 +945,7 @@
     ms.className = 'mapstatus' + ((ph === 'enroute' || ph === 'ontrip' || ph === 'searching' || ph === 'toPickup' || ph === 'trip' || ph === 'waiting') ? ' live' : '');
     ms.querySelector('span').textContent = rd ? RSTAT[ph] : SSTAT[ph];
     var sosOn = rideActive(); $('sos').hidden = !sosOn; document.body.classList.toggle('has-sos', sosOn);
-    updateLive(); drawDyn(); dimMap(); renderSide(); localize();
+    updateLive(); drawDyn(); dimMap(); renderSide(); localize(); if (MAPMODE === 'street' && !LM) applyMapMode(); else if (MAPMODE === 'street') syncStreet(true);
   }
   function updateLive() {
     if (!$('bar')) return;
@@ -1006,6 +1083,8 @@
     else if (a === 'pwtoggle') { A.showPw = !A.showPw; renderAuth(); var pe = $('pw'); if (pe) pe.focus(); }
     else if (a === 'demo') demoLogin(d.v)
     else if (a === 'gotown') { setTown(d.town); setPlace(d.id); }
+    else if (a === 'mapmode') setMapMode(d.v)
+    else if (a === 'locate') locate()
     else if (a === 'clearq') { S.q = ''; render(); var qe = $('placeQ'); if (qe) qe.focus(); }
     else if (a === 'authmode') { A.mode = d.v; A.err = ''; A.errs = {}; renderAuth(); }
     else if (a === 'social') social(d.p);
