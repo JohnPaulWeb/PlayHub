@@ -373,11 +373,13 @@ function tick(){
 }
 function startMusic(){
   const c=ensureCtx();if(!c){toast('Audio is not supported in this browser');return}
+  if(TRACKS[AE.idx].url){dropBus(AE.bus);AE.bus=null;clearInterval(AE.timer);playFile(TRACKS[AE.idx],c);return}
+  stopFile();
   dropBus(AE.bus);AE.bus=newBus(TRACKS[AE.idx].bpm);
   AE.playing=true;AE.step=0;AE.next=c.currentTime+.1;
   clearInterval(AE.timer);AE.timer=setInterval(tick,100);tick();renderMusic();kickViz();
 }
-function stopMusic(){AE.playing=false;dropBus(AE.bus);AE.bus=null;clearInterval(AE.timer);renderMusic();kickViz()}
+function stopMusic(){AE.playing=false;stopFile();dropBus(AE.bus);AE.bus=null;clearInterval(AE.timer);renderMusic();kickViz()}
 function toggleMusic(){AE.playing?stopMusic():startMusic()}
 function stepTrack(d){
   const v=visibleIdx(),list=v.length?v:TRACKS.map((t,i)=>i);let p=list.indexOf(AE.idx);
@@ -413,13 +415,13 @@ function renderMusic(){
   $('#playBtn').innerHTML=ic(AE.playing?'pause':'play');
   $('#playBtn').setAttribute('aria-label',AE.playing?'Pause music':'Play music');
   $('#npState').textContent=AE.playing?'Now playing':'Paused';
-  $('#trkName').textContent=T.name;$('#trkMeta').textContent=T.genre+', '+T.bpm+' BPM';
+  $('#trkName').textContent=T.name;$('#trkMeta').textContent=T.url?'Your music'+(T.dur?', '+fmtT(T.dur):''):T.genre+', '+T.bpm+' BPM';$('#seekRow').hidden=!T.url;
   const art=$('#art');art.style.setProperty('--c1',T.c1);art.style.setProperty('--c2',T.c2);
   renderTracks();
   savePrefs();
 }
 let musicQ='',musicMood='All';
-const MOODS=['All','Chill','Focus','Gaming','Party','Sleep'];
+const MOODS=['All','Chill','Focus','Gaming','Party','Sleep','Yours'];
 function matchTrack(t){
   const q=musicQ.trim().toLowerCase(),hay=(t.name+' '+t.genre+' '+t.tags).toLowerCase();
   const okQ=!q||q.split(/\s+/).every(w=>hay.includes(w)),okM=musicMood==='All'||t.tags.includes(musicMood.toLowerCase());
@@ -429,9 +431,58 @@ const visibleIdx=()=>TRACKS.map((t,i)=>i).filter(i=>matchTrack(TRACKS[i]));
 function renderMoods(){$('#moods').innerHTML=MOODS.map(m=>`<button class="chip ${m===musicMood?'on':''}" data-mood="${m}" aria-pressed="${m===musicMood}">${m}</button>`).join('')}
 function renderTracks(){
   const v=visibleIdx();
-  $('#tracks').innerHTML=v.length?v.map(i=>{const t=TRACKS[i];return `<button class="tk ${i===AE.idx?'on':''}" data-trk="${i}" aria-pressed="${i===AE.idx}"><span class="sw" style="--c1:${t.c1};--c2:${t.c2}"></span><span class="tt"><b>${esc(t.name)}</b><small>${esc(t.genre)}</small></span><span class="bpm">${t.bpm} BPM</span></button>`}).join(''):'<p class="none">No tracks match that search. Try chill, focus, gaming or synthwave.</p>';
+  $('#tracks').innerHTML=v.length?v.map(i=>{const t=TRACKS[i];const row=`<button class="tk ${i===AE.idx?'on':''}" data-trk="${i}" aria-pressed="${i===AE.idx}"><span class="sw" style="--c1:${t.c1};--c2:${t.c2}"></span><span class="tt"><b>${esc(t.name)}</b><small>${esc(t.genre)}</small></span><span class="bpm">${t.url?(t.dur?fmtT(t.dur):'Yours'):t.bpm+' BPM'}</span></button>`;return t.url?`<div class="tkw">${row}<button class="rm" data-rm="${i}" aria-label="Remove ${esc(t.name)}">${ic('x')}</button></div>`:row}).join(''):'<p class="none">No tracks match that search. Try chill, focus or gaming, or search online above, or add your own songs.</p>';
 }
-$('#mq').oninput=e=>{musicQ=e.target.value;renderTracks()};
+$('#mq').oninput=e=>{musicQ=e.target.value;renderTracks();renderOnline()};
+function renderOnline(){
+  const q=encodeURIComponent(musicQ.trim()),on=$('#online');on.hidden=!musicQ.trim();
+  $('#lnkYt').href='https://music.youtube.com/search?q='+q;$('#lnkSp').href='https://open.spotify.com/search/'+q;$('#lnkSc').href='https://soundcloud.com/search?q='+q;
+}
+/* ---- Your own music: local audio files ---- */
+const fmtT=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const mineAudio=new Audio();mineAudio.preload='metadata';
+function ensureEl(c){if(AE.src)return;try{AE.src=c.createMediaElementSource(mineAudio);AE.src.connect(AE.master)}catch(e){}}
+function playFile(T,c){
+  ensureEl(c);AE.playing=true;
+  if(mineAudio.dataset.u!==T.url){mineAudio.src=T.url;mineAudio.dataset.u=T.url}
+  else mineAudio.currentTime=0;
+  mineAudio.play().then(()=>{},()=>{AE.playing=false;renderMusic();toast('This file could not be played in your browser')});
+  renderMusic();kickViz();
+}
+function stopFile(){try{mineAudio.pause()}catch(e){}}
+mineAudio.onended=()=>{stepTrack(1)};
+mineAudio.onerror=()=>{if(mineAudio.dataset.u){AE.playing=false;renderMusic();toast('This file could not be played. Try an MP3, M4A or WAV file.')}};
+mineAudio.onloadedmetadata=()=>{const T=TRACKS[AE.idx];if(T&&T.url===mineAudio.dataset.u&&isFinite(mineAudio.duration)){T.dur=mineAudio.duration;renderMusic()}};
+mineAudio.ontimeupdate=()=>{const d=mineAudio.duration;if(!isFinite(d)||!d)return;if(!seeking)$('#seek').value=Math.round(mineAudio.currentTime/d*1000);$('#tCur').textContent=fmtT(mineAudio.currentTime);$('#tDur').textContent=fmtT(d)};
+let seeking=false;
+$('#seek').oninput=e=>{seeking=true;const d=mineAudio.duration;if(isFinite(d))$('#tCur').textContent=fmtT(+e.target.value/1000*d)};
+$('#seek').onchange=e=>{const d=mineAudio.duration;if(isFinite(d))mineAudio.currentTime=+e.target.value/1000*d;seeking=false};
+function addFiles(files){
+  const list=[...files].filter(f=>/^audio\//.test(f.type)||/\.(mp3|m4a|wav|ogg|oga|flac|aac|opus|weba)$/i.test(f.name));
+  if(!list.length){toast('Pick audio files such as MP3, M4A or WAV');return}
+  const room=40-TRACKS.filter(t=>t.url).length;if(room<=0){toast('You can add up to 40 songs');return}
+  const first=TRACKS.length;
+  list.slice(0,room).forEach(f=>{
+    const name=f.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').trim()||'Untitled';const h=hue(name);
+    TRACKS.push({name,genre:'Your music',bpm:0,tags:'yours mine local '+name.toLowerCase(),c1:`hsl(${h} 80% 60%)`,c2:`hsl(${(h+60)%360} 70% 35%)`,url:URL.createObjectURL(f)});
+  });
+  toast((list.length>room?room:list.length)+' song'+(list.length===1?'':'s')+' added');sfx('like');
+  $('#clearMine').hidden=false;musicQ='';$('#mq').value='';renderOnline();musicMood='Yours';renderMoods();AE.idx=first;startMusic();
+}
+$('#addMine').onclick=()=>$('#mineFile').click();
+$('#mineFile').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+function removeMine(i){
+  const t=TRACKS[i];if(!t||!t.url)return;const cur=AE.idx===i;
+  if(cur){stopMusic();mineAudio.removeAttribute('src');delete mineAudio.dataset.u}
+  URL.revokeObjectURL(t.url);TRACKS.splice(i,1);
+  if(AE.idx>i)AE.idx--;else if(cur)AE.idx=0;
+  if(!TRACKS.some(x=>x.url)){$('#clearMine').hidden=true;if(musicMood==='Yours'){musicMood='All';renderMoods()}}
+  renderMusic();
+}
+$('#clearMine').onclick=()=>{for(let i=TRACKS.length-1;i>=0;i--)if(TRACKS[i].url)removeMine(i);toast('Your songs were removed')};
+['dragover','dragleave','drop'].forEach(ev=>$('#musicPop').addEventListener(ev,e=>{
+  if(!e.dataTransfer||![...(e.dataTransfer.types||[])].includes('Files'))return;e.preventDefault();
+  $('#musicPop').classList.toggle('dropping',ev==='dragover');if(ev==='drop')addFiles(e.dataTransfer.files)}));
 $('#mq').onkeydown=e=>{if(e.key==='Enter'){const v=visibleIdx();if(v.length){AE.idx=v[0];startMusic()}}};
 $('#moods').onclick=e=>{const b=e.target.closest('[data-mood]');if(!b)return;musicMood=b.dataset.mood;sfx('click');renderMoods();renderTracks()};
 const vz=$('#viz'),vx=vz.getContext('2d');let vraf=0;
@@ -447,7 +498,7 @@ function kickViz(){if(!vraf&&!$('#musicPop').hidden)vraf=requestAnimationFrame(d
 $('#playBtn').onclick=toggleMusic;
 $('#prevBtn').onclick=()=>stepTrack(-1);
 $('#nextBtn').onclick=()=>stepTrack(1);
-$('#tracks').onclick=e=>{const b=e.target.closest('[data-trk]');if(!b)return;const i=+b.dataset.trk;if(i===AE.idx&&AE.playing)return;AE.idx=i;startMusic()};
+$('#tracks').onclick=e=>{const r=e.target.closest('[data-rm]');if(r){removeMine(+r.dataset.rm);return}const b=e.target.closest('[data-trk]');if(!b)return;const i=+b.dataset.trk;if(i===AE.idx&&AE.playing)return;AE.idx=i;startMusic()};
 $('#vol').oninput=e=>setVol(+e.target.value);
 $('#sfxToggle').onchange=e=>{AE.sfxOn=e.target.checked;savePrefs();if(AE.sfxOn)sfx('click')};
 document.addEventListener('keydown',e=>{
@@ -736,7 +787,6 @@ document.addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   if(k==='/'){e.preventDefault();if(state.tab!=='games'){showTab('games');setNav('games')}$('#q').focus()}
   else if(k==='?'){e.preventDefault();openModal('kbModal')}
-  else if(k==='m'){toggleMusic()}
   else if(k==='g')NAV.games();else if(k==='f')NAV.feed();else if(k==='c')NAV.chat();else if(k==='a'){e.preventDefault();NAV.ai()}
 });
 $('.skip').onclick=e=>{e.preventDefault();$('#mainc').focus()};
